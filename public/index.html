@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Görüntüden Metin Silme Aracı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .upload-section, .result-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .upload-section:hover, .result-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f4ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .result-container {
+            display: none;
+        }
+
+        .image-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .image-container {
+            text-align: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .image-container img:hover {
+            transform: scale(1.05);
+        }
+
+        .image-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .status-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-card.error {
+            border-left-color: #dc3545;
+        }
+
+        .status-card.success {
+            border-left-color: #28a745;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+
+        .history-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .image-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🖼️ Görüntüden Metin Silme Aracı</h1>
+            <p>OpenCV ile güçlendirilmiş akıllı metin temizleme sistemi</p>
+        </div>
+
+        <!-- Sistem Durumu -->
+        <div class="status-section">
+            <h2 class="section-title">Sistem Durumu</h2>
+            <div class="status-grid" id="statusGrid">
+                <div class="status-card">
+                    <h4>Sistem</h4>
+                    <p>Kontrol ediliyor...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ana İçerik -->
+        <div class="main-content">
+            <!-- Upload Bölümü -->
+            <div class="upload-section">
+                <h2 class="section-title">Görüntü Yükle</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <h3>Görüntünüzü buraya sürükleyin</h3>
+                    <p>veya dosya seçmek için tıklayın</p>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                    <button type="button" class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                        Dosya Seç
+                    </button>
+                </div>
+
+                <div class="file-info" id="fileInfo">
+                    <strong>Seçilen Dosya:</strong>
+                    <div id="fileName"></div>
+                    <div id="fileSize"></div>
+                </div>
+
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div id="progressText">İşleniyor...</div>
+                </div>
+
+                <button type="button" id="processBtn" class="upload-btn" style="display: none;" onclick="processImage()">
+                    <span id="processBtnText">Metni Sil</span>
+                    <span id="processBtnSpinner" class="loading-spinner" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- Sonuç Bölümü -->
+            <div class="result-section">
+                <h2 class="section-title">Sonuç</h2>
+                
+                <div class="result-container" id="resultContainer">
+                    <div class="image-comparison">
+                        <div class="image-container">
+                            <div class="image-label">Orijinal Görüntü</div>
+                            <img id="originalImage" src="" alt="Orijinal">
+                        </div>
+                        <div class="image-container">
+                            <div class="image-label">İşlenmiş Görüntü</div>
+                            <img id="processedImage" src="" alt="İşlenmiş">
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <a id="downloadLink" class="download-btn" download>
+                            📥 İndir
+                        </a>
+                        <button type="button" class="download-btn" onclick="resetUpload()" style="background: linear-gradient(45deg, #6c757d, #495057);">
+                            🔄 Yeni Görüntü
+                        </button>
+                    </div>
+                </div>
+
+                <div id="defaultMessage" style="text-align: center; color: #666; padding: 40px;">
+                    <div style="font-size: 3em; margin-bottom: 15px;">⏳</div>
+                    <h3>Henüz işlem yapılmadı</h3>
+                    <p>Bir görüntü yükleyin ve metinleri silin</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- İşlenmiş Görüntüler Geçmişi -->
+        <div class="history-section">
+            <h2 class="section-title">İşlenmiş Görüntüler</h2>
+            <div class="history-list" id="historyList">
+                <p style="text-align: center; color: #666;">Geçmiş yükleniyor...</p>
+            </div>
+        </div>
+
+        <!-- Alert Mesajları -->
+        <div id="alertContainer"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2025 Görüntü Metin Silme Aracı | OpenCV & Node.js ile geliştirilmiştir</p>
+    </div>
+
+    <script>
+        // Global değişkenler
+        let selectedFile = null;
+        let currentResult = null;
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            checkSystemStatus();
+            loadProcessedImages();
+        });
+
+        // Uygulama başlatma
+        function initializeApp() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            // Drag & Drop olayları
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+
+            // Dosya seçme olayı
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Upload area tıklama
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+        }
+
+        // Drag over
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        // Drag leave
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.classList.remove('dragover');
+        }
+
+        // Drop
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        // Dosya seçme
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        // Dosya işleme
+        function handleFile(file) {
+            // Dosya türü kontrolü
+            if (!file.type.startsWith('image/')) {
+                showAlert('Lütfen geçerli bir görüntü dosyası seçin.', 'error');
+                return;
+            }
+
+            // Dosya boyutu kontrolü (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showAlert('Dosya boyutu 10MB\'dan küçük olmalıdır.', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            displayFileInfo(file);
+            showProcessButton();
+
+            // Önizleme göster
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('originalImage').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Dosya bilgilerini göster
+        function displayFileInfo(file) {
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileInfo').style.display = 'block';
+        }
+
+        // Process butonunu göster
+        function showProcessButton() {
+            document.getElementById('processBtn').style.display = 'inline-block';
+        }
+
+        // Görüntü işleme
+        async function processImage() {
+            if (!selectedFile) {
+                showAlert('Lütfen önce bir dosya seçin.', 'error');
+                return;
+            }
+
+            const processBtn = document.getElementById('processBtn');
+            const btnText = document.getElementById('processBtnText');
+            const btnSpinner = document.getElementById('processBtnSpinner');
+            const progressContainer = document.getElementById('progressContainer');
+
+            // Loading durumu
+            processBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'inline-block';
+            progressContainer.style.display = 'block';
+
+            try {
+                const formData = new FormData();
+                formData.append('image', selectedFile);
+
+                const response = await fetch('/api/images/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    currentResult = result.data;
+                    displayResult(result.data);
+                    showAlert('Görüntü başarıyla işlendi!', 'success');
+                    loadProcessedImages(); // Geçmişi güncelle
+                } else {
+                    showAlert(result.message || 'İşlem başarısız oldu.', 'error');
+                }
+
+            } catch (error) {
+                console.error('İşlem hatası:', error);
+                showAlert('İşlem sırasında bir hata oluştu.', 'error');
+            } finally {
+                // Loading durumunu kaldır
+                processBtn.disabled = false;
+                btnText.style.display = 'inline-block';
+                btnSpinner.style.display = 'none';
+                progressContainer.style.display = 'none';
+            }
+        }
+
+        // Sonucu göster
+        function displayResult(data) {
+            document.getElementById('processedImage').src = data.processedPath;
+            document.getElementById('downloadLink').href = data.processedPath;
+            document.getElementById('downloadLink').download = data.processedFile;
+            
+            document.getElementById('defaultMessage').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+        }
+
+        // Upload sıfırlama
+        function resetUpload() {
+            selectedFile = null;
+            currentResult = null;
+            
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('processBtn').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'none';
+            document.getElementById('defaultMessage').style.display = 'block';
+            
+            // Görüntüleri temizle
+            document.getElementById('originalImage').src = '';
+            document.getElementById('processedImage').src = '';
+            
+            clearAlerts();
+        }
+
+        // Sistem durumu kontrolü
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/images/status');
+                const result = await response.json();
+
+                if (result.success) {
+                    displaySystemStatus(result.data);
+                } else {
+                    showAlert('Sistem durumu kontrol edilemedi.', 'error');
+                }
+            } catch (error) {
+                console.error('Sistem durumu hatası:', error);
+                showAlert('Sistem durumu kontrol edilemedi.', 'error');
+            }
+        }
+
+        // Sistem durumunu göster
+        function displaySystemStatus(data) {
+            const statusGrid = document.getElementById('statusGrid');
+            statusGrid.innerHTML = '';
+
+            // Python durumu
+            const pythonCard = createStatusCard(
+                'Python',
+                data.python.status,
+                data.python.available ? 'success' : 'error'
+            );
+
+            // OpenCV durumu
+            const opencvCard = createStatusCard(
+                'OpenCV',
+                data.opencv.version || 'Bulunamadı',
+                data.opencv.available ? 'success' : 'error'
+            );
+
+            // Sunucu durumu
+            const serverCard = createStatusCard(
+                'Sunucu',
+                'Çalışıyor',
+                'success'
+            );
+
+            statusGrid.appendChild(pythonCard);
+            statusGrid.appendChild(opencvCard);
+            statusGrid.appendChild(serverCard);
+        }
+
+        // Durum kartı oluştur
+        function createStatusCard(title, status, type) {
+            const card = document.createElement('div');
+            card.className = `status-card ${type}`;
+            card.innerHTML = `
+                <h4>${title}</h4>
+                <p>${status}</p>
+            `;
+            return card;
+        }
+
+        // İşlenmiş görüntüleri yükle
+        async function loadProcessedImages() {
+            try {
+                const response = await fetch('/api/images/processed');
+                const result = await response.json();
+
+                if (result.success) {
+                    displayProcessedImages(result.data.images);
+                }
+            } catch (error) {
+                console.error('Geçmiş yükleme hatası:', error);
+            }
+        }
+
+        // İşlenmiş görüntüleri göster
+        function displayProcessedImages(images) {
+            const historyList = document.getElementById('historyList');
+            
+            if (images.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #666;">Henüz işlenmiş görüntü bulunmuyor.</p>';
+                return;
+            }
+
+            historyList.innerHTML = '';
+
+            images.slice(0, 10).forEach(image => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                const date = new Date(image.createdAt).toLocaleString('tr-TR');
+                
+                item.innerHTML = `
+                    <div>
+                        <strong>${image.filename}</strong><br>
+                        <small>${date} - ${image.size}</small>
+                    </div>
+                    <div>
+                        <a href="${image.url}" class="download-btn" download style="font-size: 0.8em; padding: 5px 15px;">
+                            📥 İndir
+                        </a>
+                    </div>
+                `;
+                
+                historyList.appendChild(item);
+            });
+        }
+
+        // Alert göster
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            
+            alertContainer.appendChild(alert);
+            
+            // 5 saniye sonra kaldır
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+
+        // Alert'leri temizle
+        function clearAlerts() {
+            document.getElementById('alertContainer').innerHTML = '';
+        }
+
+        // Dosya boyutunu formatla
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
