@@ -4,12 +4,12 @@ const fs = require('fs-extra');
 
 class TextRemovalService {
     constructor() {
-        // Python script yolu düzeltildi
+        
         this.pythonScriptPath = path.join(__dirname, '../../python_scripts/text_remover.py');
         this.uploadsDir = path.join(__dirname, '../../public/uploads');
         this.processedDir = path.join(__dirname, '../../public/processed');
         
-        // Dizinlerin varlığını kontrol et ve oluştur
+        
         this.ensureDirectories();
     }
 

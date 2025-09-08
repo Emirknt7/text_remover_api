@@ -3,12 +3,12 @@ const cors = require('cors');
 const path = require('path');
 const multer = require('multer'); 
 
-// Routes
+
 const imageRoutes = require('./routes/imageRoutes');
 
 const app = express();
 
-// Middleware
+
 app.use(cors({
     origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
     credentials: true
@@ -17,7 +17,7 @@ app.use(cors({
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-// Request logging middleware
+
 app.use((req, res, next) => {
     const timestamp = new Date().toISOString();
     console.log(`[${timestamp}] ${req.method} ${req.url}`);

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,7 +38,7 @@
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
         }
 
         .header p {
@@ -58,15 +59,17 @@
             }
         }
 
-        .upload-section, .result-section {
+        .upload-section,
+        .result-section {
             background: white;
             border-radius: 15px;
             padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             transition: transform 0.3s ease;
         }
 
-        .upload-section:hover, .result-section:hover {
+        .upload-section:hover,
+        .result-section:hover {
             transform: translateY(-5px);
         }
 
@@ -180,7 +183,7 @@
             max-width: 100%;
             height: auto;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             transition: transform 0.3s ease;
         }
 
@@ -217,7 +220,7 @@
             background: white;
             border-radius: 15px;
             padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
         }
 
@@ -284,8 +287,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .footer {
@@ -300,7 +308,7 @@
             background: white;
             border-radius: 15px;
             padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             margin-top: 20px;
         }
 
@@ -321,17 +329,31 @@
             border-bottom: none;
         }
 
+        /* Processed image placeholder styles */
+        .processed-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
         @media (max-width: 768px) {
             .image-comparison {
                 grid-template-columns: 1fr;
             }
-            
+
             .status-grid {
                 grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <!-- Header -->
@@ -356,7 +378,7 @@
             <!-- Upload Bölümü -->
             <div class="upload-section">
                 <h2 class="section-title">Görüntü Yükle</h2>
-                
+
                 <div class="upload-area" id="uploadArea">
                     <div class="upload-icon">📁</div>
                     <h3>Görüntünüzü buraya sürükleyin</h3>
@@ -380,7 +402,8 @@
                     <div id="progressText">İşleniyor...</div>
                 </div>
 
-                <button type="button" id="processBtn" class="upload-btn" style="display: none;" onclick="processImage()">
+                <button type="button" id="processBtn" class="upload-btn" style="display: none;"
+                    onclick="processImage()">
                     <span id="processBtnText">Metni Sil</span>
                     <span id="processBtnSpinner" class="loading-spinner" style="display: none;"></span>
                 </button>
@@ -389,7 +412,7 @@
             <!-- Sonuç Bölümü -->
             <div class="result-section">
                 <h2 class="section-title">Sonuç</h2>
-                
+
                 <div class="result-container" id="resultContainer">
                     <div class="image-comparison">
                         <div class="image-container">
@@ -398,15 +421,21 @@
                         </div>
                         <div class="image-container">
                             <div class="image-label">İşlenmiş Görüntü</div>
-                            <img id="processedImage" src="" alt="İşlenmiş">
+                            <div id="processedImageContainer">
+                                <div class="processed-placeholder" id="processedPlaceholder">
+                                    İşlem tamamlandıktan sonra sonuç burada görünecek
+                                </div>
+                                <img id="processedImage" src="" alt="İşlenmiş" style="display: none;">
+                            </div>
                         </div>
                     </div>
-                    
+
                     <div style="text-align: center; margin-top: 20px;">
-                        <a id="downloadLink" class="download-btn" download>
+                        <a id="downloadLink" class="download-btn" download style="display: none;">
                             📥 İndir
                         </a>
-                        <button type="button" class="download-btn" onclick="resetUpload()" style="background: linear-gradient(45deg, #6c757d, #495057);">
+                        <button type="button" class="download-btn" onclick="resetUpload()"
+                            style="background: linear-gradient(45deg, #6c757d, #495057);">
                             🔄 Yeni Görüntü
                         </button>
                     </div>
@@ -414,7 +443,7 @@
 
                 <div id="defaultMessage" style="text-align: center; color: #666; padding: 40px;">
                     <div style="font-size: 3em; margin-bottom: 15px;">⏳</div>
-                    <h3>Henüz işlem yapılmadı</h3>
+                    <h3>Henüz görüntü seçilmedi</h3>
                     <p>Bir görüntü yükleyin ve metinleri silin</p>
                 </div>
             </div>
@@ -443,7 +472,7 @@
         let currentResult = null;
 
         // Sayfa yüklendiğinde
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             initializeApp();
             checkSystemStatus();
             loadProcessedImages();
@@ -502,7 +531,7 @@
             }
         }
 
-        // Dosya işleme
+        // Dosya işleme - GÜNCELLENMIŞ BÖLÜM
         function handleFile(file) {
             // Dosya türü kontrolü
             if (!file.type.startsWith('image/')) {
@@ -520,12 +549,26 @@
             displayFileInfo(file);
             showProcessButton();
 
+            // Sonuç alanını göster ve orijinal görüntüyü yükle
+            showResultSection();
+
             // Önizleme göster
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 document.getElementById('originalImage').src = e.target.result;
             };
             reader.readAsDataURL(file);
+        }
+
+        // Sonuç bölümünü göster - YENİ FONKSİYON
+        function showResultSection() {
+            document.getElementById('defaultMessage').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+            
+            // İşlenmiş görüntü placeholder'ını göster
+            document.getElementById('processedPlaceholder').style.display = 'flex';
+            document.getElementById('processedImage').style.display = 'none';
+            document.getElementById('downloadLink').style.display = 'none';
         }
 
         // Dosya bilgilerini göster
@@ -571,7 +614,7 @@
 
                 if (result.success) {
                     currentResult = result.data;
-                    displayResult(result.data);
+                    displayProcessedResult(result.data);
                     showAlert('Görüntü başarıyla işlendi!', 'success');
                     loadProcessedImages(); // Geçmişi güncelle
                 } else {
@@ -590,31 +633,37 @@
             }
         }
 
-        // Sonucu göster
-        function displayResult(data) {
+        // İşlenmiş sonucu göster - GÜNCELLENMIŞ FONKSİYON
+        function displayProcessedResult(data) {
+            // Placeholder'ı gizle ve işlenmiş görüntüyü göster
+            document.getElementById('processedPlaceholder').style.display = 'none';
+            document.getElementById('processedImage').style.display = 'block';
             document.getElementById('processedImage').src = data.processedPath;
+            
+            // İndirme linkini göster
             document.getElementById('downloadLink').href = data.processedPath;
             document.getElementById('downloadLink').download = data.processedFile;
-            
-            document.getElementById('defaultMessage').style.display = 'none';
-            document.getElementById('resultContainer').style.display = 'block';
+            document.getElementById('downloadLink').style.display = 'inline-block';
         }
 
-        // Upload sıfırlama
+        // Upload sıfırlama - GÜNCELLENMIŞ FONKSİYON
         function resetUpload() {
             selectedFile = null;
             currentResult = null;
-            
+
             document.getElementById('fileInput').value = '';
             document.getElementById('fileInfo').style.display = 'none';
-            document.getElementById('processBtn').style.display = 'none';
+            document.getElementById('buttonContainer').style.display = 'none';
             document.getElementById('resultContainer').style.display = 'none';
             document.getElementById('defaultMessage').style.display = 'block';
-            
+
             // Görüntüleri temizle
             document.getElementById('originalImage').src = '';
             document.getElementById('processedImage').src = '';
-            
+            document.getElementById('processedImage').style.display = 'none';
+            document.getElementById('processedPlaceholder').style.display = 'flex';
+            document.getElementById('downloadLink').style.display = 'none';
+
             clearAlerts();
         }
 
@@ -694,7 +743,7 @@
         // İşlenmiş görüntüleri göster
         function displayProcessedImages(images) {
             const historyList = document.getElementById('historyList');
-            
+
             if (images.length === 0) {
                 historyList.innerHTML = '<p style="text-align: center; color: #666;">Henüz işlenmiş görüntü bulunmuyor.</p>';
                 return;
@@ -705,9 +754,9 @@
             images.slice(0, 10).forEach(image => {
                 const item = document.createElement('div');
                 item.className = 'history-item';
-                
+
                 const date = new Date(image.createdAt).toLocaleString('tr-TR');
-                
+
                 item.innerHTML = `
                     <div>
                         <strong>${image.filename}</strong><br>
@@ -719,7 +768,7 @@
                         </a>
                     </div>
                 `;
-                
+
                 historyList.appendChild(item);
             });
         }
@@ -727,13 +776,13 @@
         // Alert göster
         function showAlert(message, type) {
             const alertContainer = document.getElementById('alertContainer');
-            
+
             const alert = document.createElement('div');
             alert.className = `alert ${type}`;
             alert.textContent = message;
-            
+
             alertContainer.appendChild(alert);
-            
+
             // 5 saniye sonra kaldır
             setTimeout(() => {
                 if (alert.parentNode) {
@@ -757,4 +806,5 @@
         }
     </script>
 </body>
+
 </html>

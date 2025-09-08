@@ -14,7 +14,7 @@ async function createDirectories() {
         'python-scripts'
     ];
     
-    console.log('📁 Gerekli klasörler oluşturuluyor...');
+    console.log(' Gerekli klasörler oluşturuluyor...');
     
     for (const dir of dirs) {
         try {
@@ -46,7 +46,7 @@ function checkPythonDependencies() {
     return new Promise((resolve) => {
         const { spawn } = require('child_process');
         
-        console.log('🐍 Python bağımlılıkları kontrol ediliyor...');
+        console.log(' Python bağımlılıkları kontrol ediliyor...');
         
         const python = spawn('python', ['-c', 'import cv2, numpy; print("OK")']);
         
@@ -58,21 +58,21 @@ function checkPythonDependencies() {
         });
         
         python.stderr.on('data', (data) => {
-            console.warn('⚠️ Python bağımlılık uyarısı:', data.toString());
+            console.warn(' Python bağımlılık uyarısı:', data.toString());
         });
         
         python.on('close', (code) => {
             if (code !== 0) {
-                console.warn('⚠️ Python bağımlılıkları eksik olabilir');
-                console.log('💡 Şu komutları çalıştırın:');
+                console.warn(' Python bağımlılıkları eksik olabilir');
+                console.log(' Şu komutları çalıştırın:');
                 console.log('   pip install opencv-python numpy');
                 resolve(false);
             }
         });
         
         python.on('error', (error) => {
-            console.warn('⚠️ Python bulunamadı:', error.message);
-            console.log('💡 Python kurulumunu kontrol edin');
+            console.warn(' Python bulunamadı:', error.message);
+            console.log(' Python kurulumunu kontrol edin');
             resolve(false);
         });
         
@@ -84,27 +84,27 @@ function checkPythonDependencies() {
     });
 }
 
-// Sunucu sağlık kontrolü
+
 function setupHealthChecks() {
-    // Graceful shutdown
+    
     process.on('SIGTERM', () => {
-        console.log('🛑 SIGTERM alındı, sunucu kapatılıyor...');
+        console.log(' SIGTERM alındı, sunucu kapatılıyor...');
         process.exit(0);
     });
     
     process.on('SIGINT', () => {
-        console.log('🛑 SIGINT alındı, sunucu kapatılıyor...');
+        console.log(' SIGINT alındı, sunucu kapatılıyor...');
         process.exit(0);
     });
     
     // Hata yakalama
     process.on('uncaughtException', (error) => {
-        console.error('💥 Yakalanmamış hata:', error);
+        console.error(' Yakalanmamış hata:', error);
         process.exit(1);
     });
     
     process.on('unhandledRejection', (reason, promise) => {
-        console.error('💥 İşlenmemiş Promise reddi:', reason);
+        console.error(' İşlenmemiş Promise reddi:', reason);
         process.exit(1);
     });
 }
@@ -136,7 +136,7 @@ function setupCleanupJob() {
 // Sunucuyu başlat
 async function startServer() {
     try {
-        console.log('🚀 Text Remover API başlatılıyor...\n');
+        console.log(' Text Remover API başlatılıyor...\n');
         
         // Sistem kontrollerini yap
         await createDirectories();
@@ -149,18 +149,18 @@ async function startServer() {
         // Sunucuyu başlat
         const server = app.listen(PORT, HOST, () => {
             console.log('\n' + '='.repeat(60));
-            console.log('🎉 Text Remover API başarıyla başlatıldı!');
+            console.log(' Text Remover API başarıyla başlatıldı!');
             console.log('='.repeat(60));
-            console.log(`📍 Sunucu Adresi: http://${HOST}:${PORT}`);
-            console.log(`🌐 Ana Sayfa: http://${HOST}:${PORT}`);
-            console.log(`📊 API Durumu: http://${HOST}:${PORT}/api/images/status`);
-            console.log(`💾 Sağlık Kontrolü: http://${HOST}:${PORT}/health`);
+            console.log(` Sunucu Adresi: http://${HOST}:${PORT}`);
+            console.log(` Ana Sayfa: http://${HOST}:${PORT}`);
+            console.log(` API Durumu: http://${HOST}:${PORT}/api/images/status`);
+            console.log(` Sağlık Kontrolü: http://${HOST}:${PORT}/health`);
             console.log('='.repeat(60));
-            console.log(`📂 Upload Klasörü: ${path.join(__dirname, 'public/uploads')}`);
-            console.log(`📂 İşlenmiş Klasörü: ${path.join(__dirname, 'public/processed')}`);
-            console.log(`🐍 Python Script: ${path.join(__dirname, 'python-scripts/text_remover.py')}`);
+            console.log(` Upload Klasörü: ${path.join(__dirname, 'public/uploads')}`);
+            console.log(` İşlenmiş Klasörü: ${path.join(__dirname, 'public/processed')}`);
+            console.log(`Python Script: ${path.join(__dirname, 'python-scripts/text_remover.py')}`);
             console.log('='.repeat(60));
-            console.log('✅ Sunucu hazır - istekleri kabul ediyor...\n');
+            console.log(' Sunucu hazır - istekleri kabul ediyor...\n');
         });
         
         // Otomatik temizlik işlemini ayarla
@@ -170,7 +170,7 @@ async function startServer() {
         return server;
         
     } catch (error) {
-        console.error('💥 Sunucu başlatma hatası:', error);
+        console.error(' Sunucu başlatma hatası:', error);
         process.exit(1);
     }
 }

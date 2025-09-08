@@ -28,7 +28,7 @@ class ImageController {
                 });
             }
 
-            // Dosya boyutunu kontrol et (örnek: 10MB limit)
+            // Dosya boyutunu kontrol et ( 10MB limit)
             if (file.size > 10 * 1024 * 1024) {
                 return res.status(400).json({
                     success: false,
@@ -118,7 +118,6 @@ class ImageController {
         try {
             const { spawn } = require('child_process');
             
-            // Python ve OpenCV kurulumunu kontrol et
             const pythonCheck = new Promise((resolve) => {
                 const python = spawn('python', ['--version']);
                 python.on('close', (code) => {

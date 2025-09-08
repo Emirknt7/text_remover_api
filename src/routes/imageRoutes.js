@@ -1,4 +1,4 @@
-// routes/imageRoutes.js
+
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
@@ -7,7 +7,7 @@ const ImageController = require('../controllers/imageController');
 const router = express.Router();
 const imageController = new ImageController();
 
-// Multer konfigürasyonu
+
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, 'public/uploads/');
@@ -19,7 +19,7 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-    // MIME type kontrolü
+    
     if (file.mimetype.startsWith('image/')) {
         cb(null, true);
     } else {
@@ -36,7 +36,7 @@ const upload = multer({
     fileFilter: fileFilter
 });
 
-// Routes
+
 router.post('/upload', upload.single('image'), imageController.uploadAndProcessImage.bind(imageController));
 router.get('/processed', imageController.getProcessedImages.bind(imageController));
 router.get('/status', imageController.getSystemStatus.bind(imageController));
